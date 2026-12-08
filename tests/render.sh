@@ -123,4 +123,22 @@ echo "OK: own-gate has the shared files and none of the gate"
 render ansible-galaxy --data visibility=private --data ansible=true --data galaxy=true \
   --data python_pin=true --data python_version=3.13
 
+# A working .venv on uv's download survives python<version> on PATH: a
+# sandboxed editor that cannot see that python still runs the .venv.
+d="$PWD/$OUT/ansible-galaxy"
+if [ -d "$d/.python" ]; then
+  real="$(readlink -f "$d/.venv/bin/python")"
+  mkdir -p "$stub"
+  ln -sf "$real" "$stub/python3.13"
+  before="$(stat -c %i "$d/.venv/pyvenv.cfg")"
+  (cd "$d" && env -u PYTHON PATH="$stub:$PATH" ./scripts/check.sh > /dev/null)
+  [ -d "$d/.python" ] && [ "$(stat -c %i "$d/.venv/pyvenv.cfg")" = "$before" ] || {
+    echo "FAIL: a working .venv on uv's python was rebuilt" >&2
+    exit 1
+  }
+  echo "OK: a working .venv on uv's python is kept"
+else
+  echo "SKIP: python3.13 is on PATH, so no .venv on uv's python to keep"
+fi
+
 printf '\nAll variants passed.\n'
