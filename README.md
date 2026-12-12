@@ -58,10 +58,14 @@ one repository's own rule stays in its `renovate.json`.
 **Files.** A file with "Managed by repo-template" in its header
 (`scripts/lib/gate.sh`, `scripts/ensure-venv.sh`, the CI workflow,
 `.editorconfig`, `.shellcheckrc`, `CLAUDE.md`, the merge messages, the first
-part of `.gitignore`) is the template's: an update rewrites it and a three-way
-merge keeps the lines a repository added. Everything else is created once and
-then the repository's own: `scripts/check.sh`, the pins, `renovate.json`,
-`README.md`, `AGENTS.md`, `pyproject.toml`, `.secret-allow`. With
+part of `.gitignore`, the first part of `AGENTS.md`) is the template's: an
+update rewrites it and a three-way merge keeps the lines a repository added.
+`AGENTS.md` opens with the rules every repository shares
+(`template/agents-shared.md.jinja`) up to a closing line, and the gate fails
+when that part differs from the template's; the repository's own rules follow
+the line. Everything else is created once and then the repository's own:
+`scripts/check.sh`, the pins, `renovate.json`, `README.md`, `pyproject.toml`,
+`.secret-allow`. With
 `shared_gate: false` a repository with a gate of its own gets only the shared
 files and the forge settings.
 

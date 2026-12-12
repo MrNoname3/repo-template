@@ -55,7 +55,8 @@ gate_python() {
 
 {% endif -%}
 # Every tracked shell script: *.sh files and files with a shell shebang. Jinja
-# templates are not shell until they are rendered.
+# templates are not shell until they are rendered{% if ansible %}: the *.sh.j2 ones are
+# checked as Ansible renders them{% endif %}.
 gate_shellcheck() {
   step "shellcheck"
   local shell_scripts
@@ -67,6 +68,16 @@ gate_shellcheck() {
   done)
   "$VENV/bin/shellcheck" "${shell_scripts[@]}"
   echo "OK (${#shell_scripts[@]} scripts)"
+{%- if ansible %}
+  step "shellcheck (rendered templates)"
+  local sh_templates
+  mapfile -t sh_templates < <(git ls-files '*.sh.j2')
+  if [ "${#sh_templates[@]}" -gt 0 ]; then
+    "$VENV/bin/python" scripts/lib/shellcheck-templates.py "$VENV/bin/shellcheck" "${sh_templates[@]}"
+  else
+    echo "OK (0 templates)"
+  fi
+{%- endif %}
 }
 
 # The secret scan over tracked files. gate_secret_scan runs all of it; a
@@ -145,9 +156,29 @@ gate_secret_scan() {
   secret_scan_end
 }
 
+# AGENTS.md opens with the template's shared rules, word for word, up to the
+# line that closes them; the repository's own rules follow it.
+{%- set agents_head %}{% include 'template/agents-shared.md.jinja' %}{% endset %}
+gate_agents() {
+  step "AGENTS.md shared rules"
+  "$VENV/bin/python" - <<'PY'
+import hashlib
+import sys
+
+text = open("AGENTS.md", encoding="utf-8").read()
+head, sep, _ = text.partition("\n<!-- Managed by repo-template above this line;")
+if not sep:
+    sys.exit("FAIL: AGENTS.md has no line closing the template's shared rules")
+if hashlib.sha256(head.strip().encode()).hexdigest() != "{{ agents_head | trim | hash('sha256') }}":
+    sys.exit("FAIL: AGENTS.md's shared rules differ from repo-template's: change them there")
+print("OK")
+PY
+}
+
 # The last step of every gate: no tracked file may still hold the conflict
 # markers a merge or a template update left in it.
 gate_done() {
+  gate_agents
   step "merge conflict markers"
   local markers
   markers="$(git grep -nE -e '^(<<<<<<<|>>>>>>>) ' -- ':(exclude)scripts/lib/gate.sh' || true)"

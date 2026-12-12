@@ -43,6 +43,17 @@ expect_fail "$OUT/plain" "an unresolved merge conflict"
 git -C "$OUT/plain" rm --quiet merged.txt
 commit "$OUT/plain"
 
+# AGENTS.md: the repository's own rules below the line pass, an edit above it fails.
+printf '\n## Own rule\n\nSomething only this repository needs.\n' >> "$OUT/plain/AGENTS.md"
+commit "$OUT/plain"
+(cd "$OUT/plain" && ./scripts/check.sh > /dev/null)
+echo "OK: AGENTS.md takes the repository's own rules below the line"
+sed -i 's/^## Commits$/## Commit rules/' "$OUT/plain/AGENTS.md"
+commit "$OUT/plain"
+expect_fail "$OUT/plain" "an edit to AGENTS.md's shared rules"
+git -C "$OUT/plain" checkout --quiet HEAD~1 -- AGENTS.md
+commit "$OUT/plain"
+
 # A venv that lost its pip is rebuilt, not trusted.
 rm -rf "$OUT"/plain/.venv/lib/python3*/site-packages/pip
 (cd "$OUT/plain" && ./scripts/check.sh > /dev/null)
@@ -76,6 +87,20 @@ printf '# The test address.\n203\\.0\\.114\\.5\n' >> "$OUT/ansible-public/.secre
 commit "$OUT/ansible-public"
 (cd "$OUT/ansible-public" && ./scripts/check.sh > /dev/null)
 echo "OK: .secret-allow lets the address through"
+
+# A shell template is checked as Ansible renders it.
+mkdir -p "$OUT/ansible-public/roles/demo/templates"
+# shellcheck disable=SC2016  # the dollar signs belong to the rendered script
+printf '#!/bin/sh\n# {{ ansible_managed }}\nname={{ demo_name | quote }}\necho "$name"\n' \
+  > "$OUT/ansible-public/roles/demo/templates/demo.sh.j2"
+commit "$OUT/ansible-public"
+(cd "$OUT/ansible-public" && ./scripts/check.sh > /dev/null)
+# shellcheck disable=SC2016
+printf '#!/bin/sh\ncd {{ demo_dir }}\nrm -rf $UNQUOTED/*\n' > "$OUT/ansible-public/roles/demo/templates/demo.sh.j2"
+commit "$OUT/ansible-public"
+expect_fail "$OUT/ansible-public" "a shell template shellcheck rejects"
+git -C "$OUT/ansible-public" rm --quiet -r roles/demo
+commit "$OUT/ansible-public"
 
 # python<version> on PATH is taken over python3, and makes uv's download
 # unneeded: a python3 that cannot run must not matter, and .python/ goes.

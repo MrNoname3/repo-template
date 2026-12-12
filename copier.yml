@@ -9,10 +9,19 @@ _envops:
   comment_start_string: "{##"
   comment_end_string: "##}"
 
+# Partials included by other files, never written to a repository; the rest
+# keeps Copier's default exclusions.
+_exclude:
+  - agents-shared.md.jinja
+  - "~*"
+  - "*.py[co]"
+  - __pycache__
+  - .git
+  - .DS_Store
+
 # Created once and then the repository's own: an update never touches them.
 _skip_if_exists:
   - README.md
-  - AGENTS.md
   - LICENSE
   - renovate.json
   - "*.code-workspace"
