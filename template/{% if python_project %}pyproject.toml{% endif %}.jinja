@@ -20,3 +20,9 @@ venvPath = "."
 venv = ".venv"
 exclude = ["work", ".venv", ".python", "**/__pycache__"]
 typeCheckingMode = "strict"
+# Beyond strict: the rules that catch mistakes rather than demand ceremony.
+reportUnnecessaryTypeIgnoreComment = "error"
+reportImplicitOverride = "error"
+reportPropertyTypeMismatch = "error"
+reportImportCycles = "error"
+reportCallInDefaultInitializer = "error"

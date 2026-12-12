@@ -4,5 +4,5 @@
 #   ~/Projects/repo-template/scripts/copier update --defaults
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-"$here/scripts/ensure-venv.sh" >&2
-exec "$here/.venv/bin/copier" "$@"
+"${here}/scripts/ensure-venv.sh" >&2
+exec "${here}/.venv/bin/copier" "$@"
