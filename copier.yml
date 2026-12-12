@@ -12,7 +12,8 @@ _envops:
 # Partials included by other files, never written to a repository; the rest
 # keeps Copier's default exclusions.
 _exclude:
-  - agents-shared.md.jinja
+  # Matched against the rendered name, without the .jinja suffix.
+  - agents-shared.md
   - "~*"
   - "*.py[co]"
   - __pycache__

@@ -43,6 +43,10 @@ expect_fail "$OUT/plain" "an unresolved merge conflict"
 git -C "$OUT/plain" rm --quiet merged.txt
 commit "$OUT/plain"
 
+# AGENTS.md: the shared rules are included into it, not rendered on their own.
+test ! -e "$OUT/plain/agents-shared.md"
+echo "OK: the shared rules render only inside AGENTS.md"
+
 # AGENTS.md: the repository's own rules below the line pass, an edit above it fails.
 printf '\n## Own rule\n\nSomething only this repository needs.\n' >> "$OUT/plain/AGENTS.md"
 commit "$OUT/plain"
