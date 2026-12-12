@@ -114,10 +114,13 @@ if [ -f requirements-dev.txt ]; then reqs+=(-r requirements-dev.txt); fi
 # at their newest release tag, for when Galaxy cannot serve them. Without
 # dependencies, which Galaxy would fetch again.
 install_from_git() {
-  local name tag reqs
+  local name names tag reqs
+  # Read first: a failure inside the for list would go unnoticed.
+  names="$("$VENV/bin/python" -c 'import sys, yaml; print(" ".join(c["name"] for c in yaml.safe_load(open(sys.argv[1]))["collections"] or []))' requirements.yml)" \
+    || return 1
   reqs="$(mktemp)"
   echo "collections:" > "$reqs"
-  for name in $("$VENV/bin/python" -c 'import sys, yaml; print(" ".join(c["name"] for c in yaml.safe_load(open(sys.argv[1]))["collections"] or []))' requirements.yml); do
+  for name in $names; do
     tag="$(git ls-remote --tags --refs "https://github.com/ansible-collections/$name.git" \
       | sed -n 's#.*refs/tags/\([0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -1)"
     [ -n "$tag" ] || { rm -f "$reqs"; return 1; }
