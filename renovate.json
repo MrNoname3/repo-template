@@ -22,11 +22,20 @@
       "customType": "regex",
       "description": "The validator's image version in scripts/check.sh, under a '# renovate: datasource=... depName=...' comment",
       "managerFilePatterns": [
-        "/^scripts/check\\.sh$/"
+        "/^scripts/validate-renovate\\.sh$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=(?<currentValue>\\S+)"
       ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The validator's image is pinned twice, in scripts/validate-renovate.sh and as the Renovate workflow's container: both move in one pull request",
+      "matchDepNames": [
+        "docker.io/renovate/renovate"
+      ],
+      "groupName": "renovate validator"
     }
   ]
 }

@@ -92,8 +92,8 @@ can be a dry run.
 **Checks.** `./scripts/check.sh` here renders every variant
 (`tests/render.sh`) and runs each one's gate, including that it fails on a
 planted secret, a type error, a lint error and a conflict marker, and checks
-the presets below with Renovate's validator (through `npx`, or Renovate's image
-through podman).
+the presets below with Renovate's validator (`scripts/validate-renovate.sh`;
+in CI the **Renovate presets** workflow runs it in Renovate's image).
 
 ## Renovate presets
 

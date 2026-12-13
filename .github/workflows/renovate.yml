@@ -1,0 +1,33 @@
+name: Renovate presets
+
+# The job image has no validator, so the presets are checked here, in
+# Renovate's own image, by the same script scripts/check.sh runs locally.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - renovate.json
+      - renovate/**
+      - scripts/validate-renovate.sh
+      - .github/workflows/renovate.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Keep its tag equal to RENOVATE_VERSION in scripts/validate-renovate.sh;
+    # Renovate updates both in one pull request.
+    container:
+      image: docker.io/renovate/renovate:45.28.2
+      options: --user root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate the presets and renovate.json
+        run: ./scripts/validate-renovate.sh
