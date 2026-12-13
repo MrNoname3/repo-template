@@ -35,7 +35,7 @@ repos = ["machine-setup"]
 name = "containers"
 color = "fbca04"
 description = "After merging: apply the playbook on the server"
-repos = ["homeserver-setup"]
+repos = ["home-infra"]
 
 [[label]]
 name = "template"
