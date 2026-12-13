@@ -39,8 +39,9 @@ Copier, so nothing is installed.
 **One repository's own check or secret-scan exception:** its
 `scripts/check.sh`, or a regex in its `.secret-allow`, with the reason above it.
 
-**A Renovate rule for every repository:** in the renovate-config repository;
-one repository's own rule stays in its `renovate.json`.
+**A Renovate rule for every repository:** in a preset under `renovate/`
+(see [Renovate presets](#renovate-presets)); one repository's own rule stays in
+its `renovate.json`.
 
 **New machine:** set `git_forge_url` in machine-setup's
 `host_vars/<host>/local.yml` and run its `git` role, so git reads
@@ -90,4 +91,25 @@ can be a dry run.
 
 **Checks.** `./scripts/check.sh` here renders every variant
 (`tests/render.sh`) and runs each one's gate, including that it fails on a
-planted secret, a type error, a lint error and a conflict marker.
+planted secret, a type error, a lint error and a conflict marker, and checks
+the presets below with Renovate's validator (through `npx`, or Renovate's image
+through podman).
+
+## Renovate presets
+
+A repository's `renovate.json` extends one of the presets in `renovate/` and
+keeps only the rules that are its own:
+
+| Preset | Extend with | What it holds |
+|---|---|---|
+| `default.json` | `local>MrNoname3/repo-template//renovate/default` | `base`, plus automerge of patch, pin and digest updates and of minor GitHub Actions updates, after a 3-day soak |
+| `base.json` | `local>MrNoname3/repo-template//renovate/base` | `config:recommended`, Actions pinned by digest, the dependency dashboard and the `dependencies` label; no automerge, and the copier manager off (the sync updates the template) |
+| `ansible.json` | `local>MrNoname3/repo-template//renovate/ansible` | the regex manager for `# renovate:` comments in role defaults |
+
+A preset change takes effect in every repository on Renovate's next run, from
+`main`, without a tag; the Renovate bot reads this repository as a
+collaborator. A rule in a repository's own `packageRules` comes after the
+preset's, so it wins: `"automerge": false` on a file pattern takes those files
+out of the automerge. The labels the presets set must exist in the repository,
+as Renovate does not create them on Gitea: `forge.toml` lists them and the sync
+creates them.

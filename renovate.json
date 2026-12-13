@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "local>MrNoname3/renovate-config"
+    "local>MrNoname3/repo-template//renovate/default"
   ],
   "pip_requirements": {
     "description": "The template's own pins too: a new repository starts from them",
@@ -16,5 +16,17 @@
       "/^\\.github/workflows/[^/]+\\.ya?ml$/",
       "/^template/\\.github/workflows/[^/]*\\.ya?ml[^/]*\\.jinja$/"
     ]
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The validator's image version in scripts/check.sh, under a '# renovate: datasource=... depName=...' comment",
+      "managerFilePatterns": [
+        "/^scripts/check\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=(?<currentValue>\\S+)"
+      ]
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "local>MrNoname3/renovate-config"{% if ansible %},
-    "local>MrNoname3/renovate-config:ansible"{% endif %}
+    "local>MrNoname3/repo-template//renovate/default"{% if ansible %},
+    "local>MrNoname3/repo-template//renovate/ansible"{% endif %}
   ]
 }

@@ -85,7 +85,8 @@ its secret-scan exceptions in `.secret-allow`.
 rest of the files are this repository's own copy of the template, kept up to
 date with `copier update` like any other. A change to `template/` reaches the
 repositories only through a new tag, so it must pass `tests/render.sh` first:
-`./scripts/check.sh` runs it.
+`./scripts/check.sh` runs it. `renovate/` holds the Renovate presets every
+repository extends: a change there reaches them from `main`, without a tag.
 
 Nothing in `template/` may name a real host, address or account other than
 `MrNoname3`; a repository's private values stay in that repository.
