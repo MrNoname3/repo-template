@@ -31,11 +31,25 @@
   ],
   "packageRules": [
     {
-      "description": "The validator's image is pinned twice, in scripts/validate-renovate.sh and as the Renovate workflow's container: both move in one pull request",
+      "description": "The validator's image is pinned twice, in scripts/validate-renovate.sh and as the Renovate workflow's container: both move in one pull request. Renovate releases several times a day, so, as in home-infra, the image moves once a week and a minor or patch update merges itself after a soak; a major version still waits for a hand",
       "matchDepNames": [
         "docker.io/renovate/renovate"
       ],
-      "groupName": "renovate validator"
+      "groupName": "renovate validator",
+      "schedule": [
+        "* 0-5 * * 1"
+      ]
+    },
+    {
+      "matchDepNames": [
+        "docker.io/renovate/renovate"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
     }
   ]
 }
