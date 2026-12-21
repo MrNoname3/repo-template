@@ -22,7 +22,7 @@ jobs:
     # Keep its tag equal to RENOVATE_VERSION in scripts/validate-renovate.sh;
     # Renovate updates both in one pull request.
     container:
-      image: docker.io/renovate/renovate:45.40.4
+      image: docker.io/renovate/renovate:45.41.1
       options: --user root
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
