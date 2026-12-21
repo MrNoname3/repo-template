@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # renovate: datasource=docker depName=docker.io/renovate/renovate
-RENOVATE_VERSION=45.34.3
+RENOVATE_VERSION=45.40.4
 
 validate=(renovate-config-validator --strict --no-global renovate.json renovate/*.json)
 if command -v renovate-config-validator > /dev/null; then
