@@ -166,6 +166,15 @@ if [[ -d "${d}/.python" ]]; then
     exit 1
   }
   echo "OK: a working .venv on uv's python is kept"
+
+  # uv's own venv without pip, as another OS Python sees it, is rebuilt.
+  rm -rf "${d}"/.python/bootstrap/lib/python3*/site-packages/pip "${d}/.venv"
+  (cd "${d}" && ./scripts/ensure-venv.sh > /dev/null)
+  "${d}/.python/bootstrap/bin/python" -m pip --version > /dev/null || {
+    echo "FAIL: uv's venv without pip was trusted" >&2
+    exit 1
+  }
+  echo "OK: uv's venv without pip is rebuilt"
 else
   echo "SKIP: python3.13 is on PATH, so no .venv on uv's python to keep"
 fi
