@@ -98,7 +98,7 @@ python_pin:
 python_version:
   type: str
   help: The pinned Python version
-  default: "3.14"
+  default: "3.15"
   when: "{{ shared_gate and python_pin }}"
 
 ci_timeout:

@@ -74,7 +74,7 @@ commit "${OUT}/plain"
 expect_fail "${OUT}/plain" "a private key"
 
 render ansible-public --data visibility=public --data ansible=true --data galaxy=false \
-  --data python_pin=true --data python_version=3.14
+  --data python_pin=true --data python_version=3.15
 mkdir -p "${OUT}/ansible-public/host_vars/somehost"
 touch "${OUT}/ansible-public/host_vars/somehost/local.yml"
 git -C "${OUT}/ansible-public" check-ignore -q host_vars/somehost/local.yml
@@ -117,11 +117,11 @@ fi
 mkdir -p "${stub}" "${d}/.python"
 printf '#!/bin/sh\nexit 1\n' > "${stub}/python3"
 chmod +x "${stub}/python3"
-ln -s "${real}" "${stub}/python3.14"
+ln -s "${real}" "${stub}/python3.15"
 rm -rf "${d}/.venv"
 (cd "${d}" && env -u PYTHON PATH="${stub}:${PATH}" ./scripts/check.sh > /dev/null)
 [[ ! -e "${d}/.python" ]] && [[ "$(readlink -f "${d}/.venv/bin/python")" = "${real}" ]] || {
-  echo "FAIL: .venv was not built on python3.14 from PATH" >&2
+  echo "FAIL: .venv was not built on python3.15 from PATH" >&2
   exit 1
 }
 echo "OK: python<version> from PATH is used before uv"
